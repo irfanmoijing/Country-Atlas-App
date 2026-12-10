@@ -1,0 +1,906 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Country Atlas — Explore the World</title>
+  
+  <style>
+    :root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-hover: #273549;
+  --border: #334155;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-dark: #0284c7;
+  --saved: #f59e0b;
+  --danger: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.container {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Header */
+.app-header {
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.brand-icon {
+  font-size: 1.5rem;
+}
+
+.brand h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.saved-badge-btn {
+  background-color: var(--accent-dark);
+  color: #fff;
+  border: 1px solid var(--accent);
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.saved-badge-btn:hover,
+.saved-badge-btn.active {
+  background-color: var(--saved);
+  border-color: var(--saved);
+  color: #0f172a;
+}
+
+/* Controls */
+.controls-panel {
+  margin: 1.25rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.search-row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease;
+}
+
+.search-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn-primary {
+  padding: 0.7rem 1.1rem;
+  border-radius: 0.5rem;
+  border: none;
+  background-color: var(--accent);
+  color: #0f172a;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: #7dd3fc;
+}
+
+.filter-sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.region-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter-chip {
+  background-color: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.filter-chip.active {
+  background-color: var(--accent);
+  color: #0f172a;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.sort-wrapper select {
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.stats-bar {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Grid & Cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  padding-bottom: 2.5rem;
+}
+
+.country-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.country-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.card-flag {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  background-color: #0b1120;
+  display: block;
+}
+
+.card-body {
+  padding: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.card-meta {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.card-actions {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-save {
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-save:hover {
+  border-color: var(--saved);
+}
+
+.btn-save.is-saved {
+  background-color: var(--saved);
+  border-color: var(--saved);
+  color: #0f172a;
+}
+
+.btn-details-hint {
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+/* Loading Skeleton Animation */
+@keyframes pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+.skeleton-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-img {
+  height: 150px;
+  background-color: #334155;
+}
+
+.skeleton-lines {
+  padding: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: 4px;
+  background-color: #334155;
+}
+
+.skeleton-line.short {
+  width: 60%;
+}
+
+/* Empty & Error States */
+.state-box {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 2.25rem 1.25rem;
+  text-align: center;
+  margin: 1rem 0 2.5rem;
+}
+
+.state-box h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.4rem;
+}
+
+.state-box p {
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  font-size: 0.92rem;
+}
+
+/* Modal */
+@keyframes modalFadeIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(2, 6, 23, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  width: 100%;
+  max-width: 480px;
+  padding: 1.25rem;
+  position: relative;
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.8rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: var(--text);
+}
+
+.modal-flag {
+  width: 100%;
+  max-height: 210px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.modal-details-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.85rem 0 1.1rem;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 480px) {
+  .brand h1 {
+    font-size: 1.1rem;
+  }
+
+  .sort-wrapper,
+  .sort-wrapper select {
+    width: 100%;
+  }
+}
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌍</span>
+        <h1>Country Atlas</h1>
+      </div>
+      <button type="button" id="saved-toggle-btn" class="saved-badge-btn">
+        Saved (0)
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls-panel" aria-label="Search and filter controls">
+      <form id="search-form" class="search-row">
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search by country or capital (e.g., India)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn-primary">Search</button>
+      </form>
+
+      <div class="filter-sort-row">
+        <div id="region-filters" class="region-filters" role="group" aria-label="Filter by region">
+          <!-- Region buttons generated dynamically from API data -->
+        </div>
+
+        <div class="sort-wrapper">
+          <label for="sort-select" class="sr-only">Sort countries</label>
+          <select id="sort-select">
+            <option value="pop-desc">Population (High → Low)</option>
+            <option value="pop-asc">Population (Low → High)</option>
+            <option value="name-asc">Name (A → Z)</option>
+            <option value="name-desc">Name (Z → A)</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="stats-bar" class="stats-bar"></p>
+    </section>
+
+    <section id="app-content" aria-live="polite"></section>
+  </main>
+
+  <!-- Country Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button type="button" id="modal-close-btn" class="modal-close" aria-label="Close modal">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  
+  <script>
+    const API_URL =
+  "https://restcountries.com/v3.1/all?fields=name,capital,region,population,flags";
+const STORAGE_KEY = "country_atlas_favourites_v1";
+
+const state = {
+ allCountries: [],
+  selectedRegion: "All",
+  searchQuery: "",
+  sortBy: "pop-desc",
+  showSavedOnly: false,
+  savedIds: [],
+};
+
+// DOM references
+const searchForm = document.querySelector("#search-form");
+const searchInput = document.querySelector("#search-input");
+const regionFiltersEl = document.querySelector("#region-filters");
+const sortSelect = document.querySelector("#sort-select");
+const savedToggleBtn = document.querySelector("#saved-toggle-btn");
+const statsBarEl = document.querySelector("#stats-bar");
+const appContentEl = document.querySelector("#app-content");
+const detailModal = document.querySelector("#detail-modal");
+const modalCloseBtn = document.querySelector("#modal-close-btn");
+const modalBodyEl = document.querySelector("#modal-body");
+
+// localStorage helpers
+const loadSavedIds = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const persistSavedIds = () => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedIds));
+  updateSavedBadge();
+};
+
+const updateSavedBadge = () => {
+  const count = state.savedIds.length;
+  savedToggleBtn.textContent = `Saved (${count})`;
+  savedToggleBtn.classList.toggle("active", state.showSavedOnly);
+};
+
+// Normalise raw REST Countries shape into clean app shape (uses map)
+const normalise = (rawCountries) =>
+  rawCountries.map((country) => {
+    const commonName = country?.name?.common || "Unknown";
+    const officialName = country?.name?.official || commonName;
+    const capital =
+      Array.isArray(country?.capital) && country.capital.length > 0
+        ? country.capital[0]
+        : "No Capital";
+    const region = country?.region || "Other";
+    const population =
+      typeof country?.population === "number" ? country.population : 0;
+    const flagUrl = country?.flags?.png || country?.flags?.svg || "";
+    const flagAlt = country?.flags?.alt || `Flag of ${commonName}`;
+
+    return {
+      id: commonName,
+      name: commonName,
+      officialName,
+      capital,
+      region,
+      population,
+      flagUrl,
+      flagAlt,
+    };
+  });
+
+// UI State 1: Loading skeleton
+const renderLoadingSkeleton = () => {
+  const placeholders = Array.from({ length: 8 })
+    .map(
+      () => `
+      <div class="skeleton-card">
+        <div class="skeleton-img"></div>
+        <div class="skeleton-lines">
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  statsBarEl.textContent = "Loading countries...";
+  appContentEl.innerHTML = `<div class="cards-grid">${placeholders}</div>`;
+};
+
+// UI State 2: Error state with Retry button
+const renderErrorState = (message) => {
+  statsBarEl.textContent = "";
+  appContentEl.innerHTML = `
+    <div class="state-box">
+      <h2>Unable to load countries</h2>
+      <p>${message}</p>
+      <button type="button" id="retry-btn" class="btn-primary">Retry</button>
+    </div>
+  `;
+};
+
+// UI State 3: Empty state
+const renderEmptyState = () => {
+  const reason = state.showSavedOnly
+    ? "You have not saved any countries matching this filter yet."
+    : `No countries matched "${state.searchQuery}".`;
+
+  appContentEl.innerHTML = `
+    <div class="state-box">
+      <h2>No results found</h2>
+      <p>${reason}</p>
+      <button type="button" id="reset-filters-btn" class="btn-primary">Reset Filters</button>
+    </div>
+  `;
+};
+
+// Dynamic region filter buttons generated from fetched data (uses reduce)
+const renderRegionButtons = () => {
+  const regionCounts = state.allCountries.reduce((acc, { region }) => {
+    acc[region] = (acc[region] || 0) + 1;
+    return acc;
+  }, {});
+
+  const regions = ["All", ...Object.keys(regionCounts).sort()];
+
+  regionFiltersEl.innerHTML = regions
+    .map((region) => {
+      const isActive = state.selectedRegion === region;
+      return `
+        <button
+          type="button"
+          class="filter-chip ${isActive ? "active" : ""}"
+          data-region="${region}"
+        >
+          ${region}
+        </button>
+      `;
+    })
+    .join("");
+};
+
+// Filter + Sort pipeline (uses filter & reduce)
+const getVisibleCountries = () => {
+  const query = state.searchQuery.trim().toLowerCase();
+
+  const filtered = state.allCountries.filter(({ id, name, capital, region }) => {
+    const matchesSaved = !state.showSavedOnly || state.savedIds.includes(id);
+    const matchesRegion =
+      state.selectedRegion === "All" || region === state.selectedRegion;
+    const matchesQuery =
+      !query ||
+      name.toLowerCase().includes(query) ||
+      capital.toLowerCase().includes(query);
+
+    return matchesSaved && matchesRegion && matchesQuery;
+  });
+
+  return [...filtered].sort((a, b) => {
+    if (state.sortBy === "pop-asc") return a.population - b.population;
+    if (state.sortBy === "name-asc") return a.name.localeCompare(b.name);
+    if (state.sortBy === "name-desc") return b.name.localeCompare(a.name);
+    return b.population - a.population;
+  });
+};
+
+const renderView = () => {
+  const visible = getVisibleCountries();
+  const totalPopulation = visible.reduce(
+    (sum, { population }) => sum + population,
+    0
+  );
+
+  statsBarEl.textContent = `Showing ${visible.length} ${
+    visible.length === 1 ? "country" : "countries"
+  } · Combined population: ${totalPopulation.toLocaleString()}`;
+
+  if (visible.length === 0) {
+    renderEmptyState();
+    return;
+  }
+
+  const cardsHtml = visible
+    .map(({ id, name, capital, region, population, flagUrl, flagAlt }) => {
+      const isSaved = state.savedIds.includes(id);
+      return `
+        <article class="country-card" data-country-id="${id}">
+          <img class="card-flag" src="${flagUrl}" alt="${flagAlt}" loading="lazy" />
+          <div class="card-body">
+            <h2 class="card-title">${name}</h2>
+            <p class="card-meta"><strong>Region:</strong> ${region}</p>
+            <p class="card-meta"><strong>Capital:</strong> ${capital}</p>
+            <p class="card-meta"><strong>Population:</strong> ${population.toLocaleString()}</p>
+            <div class="card-actions">
+              <button
+                type="button"
+                class="btn-save ${isSaved ? "is-saved" : ""}"
+                data-save-id="${id}"
+              >
+                ${isSaved ? "★ Saved" : "☆ Save"}
+              </button>
+              <span class="btn-details-hint">Details →</span>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  appContentEl.innerHTML = `<div class="cards-grid">${cardsHtml}</div>`;
+};
+
+// Modal handlers (uses find)
+const openCountryModal = (countryId) => {
+  const country = state.allCountries.find(({ id }) => id === countryId);
+  if (!country) return;
+
+  const {
+    id,
+    name,
+    officialName,
+    capital,
+    region,
+    population,
+    flagUrl,
+    flagAlt,
+  } = country;
+  const isSaved = state.savedIds.includes(id);
+
+  modalBodyEl.innerHTML = `
+    <img class="modal-flag" src="${flagUrl}" alt="${flagAlt}" />
+    <h2 id="modal-title">${name}</h2>
+    <ul class="modal-details-list">
+      <li><strong>Official Name:</strong> ${officialName}</li>
+      <li><strong>Region:</strong> ${region}</li>
+      <li><strong>Capital:</strong> ${capital}</li>
+      <li><strong>Population:</strong> ${population.toLocaleString()}</li>
+    </ul>
+    <button
+      type="button"
+      class="btn-save ${isSaved ? "is-saved" : ""}"
+      data-modal-save-id="${id}"
+    >
+      ${isSaved ? "★ Saved in Favourites" : "☆ Save to Favourites"}
+    </button>
+  `;
+
+  detailModal.classList.remove("hidden");
+};
+
+const closeCountryModal = () => {
+  detailModal.classList.add("hidden");
+};
+
+const toggleSaveCountry = (countryId) => {
+  const exists = state.savedIds.includes(countryId);
+  state.savedIds = exists
+    ? state.savedIds.filter((id) => id !== countryId)
+    : [...state.savedIds, countryId];
+
+  persistSavedIds();
+  renderView();
+};
+
+// Fetch data with try / catch / finally & response.ok check
+const fetchCountries = async () => {
+  renderLoadingSkeleton();
+  let hasError = false;
+
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) {
+      throw new Error(`Server responded with status ${response.status}`);
+    }
+
+    const rawData = await response.json();
+    const list = (Array.isArray(rawData) ? rawData : []);
+    state.allCountries = normalise(list);
+    renderRegionButtons();
+  } catch (error) {
+    hasError = true;
+    renderErrorState(
+      error.message || "Please check your internet connection and try again."
+    );
+  } finally {
+    if (!hasError) {
+      renderView();
+      function getFilteredCountries (countres, searchText, selectedRegion = "All") {
+        const query = searchText.trim().toLowerCase();
+
+        return countries.filter((country) => {
+          const commonName = (country?.name?.common ||  country?.name || "").toLowerCase();
+          const officialName = (country?.name?.official || commonName || "").toLowerCase();
+          const region = (country?.region || "").toLowerCase();
+          
+          const matchesSearch =
+          !query || commonName.includes(query) || officialName.includes(query);
+
+          const matchesRegion = 
+          selectedRegion === "All" || region === selectedRegion.toLowerCase();
+          const savedMatch = 
+          !state.showSavedOnly || Boolean(country.isSaved);
+
+          return matchesSearch && matchesRegion && savedMatch;
+        });
+      }
+
+      function renderView() {
+        const filtered = getFilteredCountries(
+          state.allCountries,
+          state.searchQuery,
+          state.selectedRegion
+        );
+
+        if (filtered.length === 0) {
+          appContentEl.innerHTML = `<p>No matching results found.</p>`;
+          return;
+        }
+
+        appContentEl.innerHTML = filtered
+        .map((country) => `<div class="country-card">${country?.name?.common || ""}</div>`)
+        .join("");
+      }
+    }
+  }
+};
+
+// Event Listeners
+searchForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  state.searchQuery = searchInput.value;
+  renderView();
+});
+
+searchInput.addEventListener("input", (e) => {
+  state.searchQuery = e.target.value;
+  renderView();
+});
+
+sortSelect.addEventListener("change", (e) => {
+  state.sortBy = e.target.value;
+  renderView();
+});
+
+savedToggleBtn.addEventListener("click", () => {
+  state.showSavedOnly = !state.showSavedOnly;
+  updateSavedBadge();
+  renderView();
+});
+
+// Event delegation for dynamic region buttons
+regionFiltersEl.addEventListener("click", (e) => {
+  const chip = e.target.closest(".filter-chip");
+  if (!chip) return;
+
+  state.selectedRegion = chip.dataset.region;
+  renderRegionButtons();
+  renderView();
+});
+
+// Event delegation on main content container (Save, Card click, Retry, Reset)
+appContentEl.addEventListener("click", (e) => {
+  const retryBtn = e.target.closest("#retry-btn");
+  if (retryBtn) {
+    fetchCountries();
+    return;
+  }
+
+  const resetBtn = e.target.closest("#reset-filters-btn");
+  if (resetBtn) {
+    state.searchQuery = "";
+    state.selectedRegion = "All";
+    state.showSavedOnly = false;
+    searchInput.value = "";
+    updateSavedBadge();
+    renderRegionButtons();
+    renderView();
+    return;
+  }
+
+  const saveBtn = e.target.closest("[data-save-id]");
+  if (saveBtn) {
+    e.stopPropagation();
+    toggleSaveCountry(saveBtn.dataset.saveId);
+    return;
+  }
+
+  const card = e.target.closest(".country-card");
+  if (card) {
+    openCountryModal(card.dataset.countryId);
+  }
+});
+
+// Modal close via X button, backdrop click, Escape key & save inside modal
+modalCloseBtn.addEventListener("click", closeCountryModal);
+
+detailModal.addEventListener("click", (e) => {
+  if (e.target === detailModal) {
+    closeCountryModal();
+    return;
+  }
+
+  const modalSaveBtn = e.target.closest("[data-modal-save-id]");
+  if (modalSaveBtn) {
+    const id = modalSaveBtn.dataset.modalSaveId;
+    toggleSaveCountry(id);
+    openCountryModal(id);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !detailModal.classList.contains("hidden")) {
+    closeCountryModal();
+  }
+});
+
+// Initialise app
+state.savedIds = loadSavedIds();
+updateSavedBadge();
+fetchCountries();
+  </script>
+</body>
+</html>
